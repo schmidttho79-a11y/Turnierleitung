@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#214d39">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Löweninventar">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Löweninventar">
+
+<title>Löwenanteil Inventar</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#172019;--muted:#667169;--line:#dce2dd;--green:#214d39;--green2:#2e684f;--light:#e9f2ed;--warn:#fff6dc;--danger:#a73535;--dangerbg:#fff0f0;--shadow:0 10px 24px rgba(24,44,32,.08)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:16px 14px 80px}.hero{background:linear-gradient(135deg,#18251f,#285f46);color:white;padding:22px;border-radius:20px;box-shadow:var(--shadow)}.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.hero h1{font-size:clamp(28px,6vw,46px);margin:0;letter-spacing:-.03em}.hero p{margin:6px 0 0;color:#dce8e1}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.stat{padding:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);border-radius:14px}.stat b{display:block;font-size:28px;line-height:1}.stat span{font-size:12px;color:#dce8e1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:0;border-radius:11px;padding:11px 13px;font-weight:700;background:var(--green);color:white}.btn.secondary{background:white;color:var(--green);border:1px solid var(--line)}.btn.danger{background:var(--danger);color:white}.btn.small{padding:7px 9px;border-radius:9px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:white;outline:none}.search:focus{border-color:#77a18c;box-shadow:0 0 0 3px #dcece3}
+.tabs{display:flex;gap:6px;overflow:auto;padding:2px 0 10px}.tab{border:1px solid var(--line);background:white;color:#445048;padding:9px 12px;border-radius:999px;white-space:nowrap;font-weight:700}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px rgba(35,65,46,.04);overflow:hidden}.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 15px;border-bottom:1px solid var(--line)}.card-head h3{margin:0;font-size:18px}.count{background:var(--light);color:var(--green);font-weight:800;border-radius:999px;padding:4px 8px;font-size:12px}.items{padding:5px 12px 10px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #eef1ee}.item:last-child{border-bottom:0}.item-name{font-weight:700}.mhd{font-size:12px;color:var(--muted);margin-top:2px}.stepper{display:flex;align-items:center;gap:6px}.stepper .qty{min-width:28px;text-align:center;font-weight:800}.iconbtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink);font-weight:900}.iconbtn.minus{color:var(--danger);background:var(--dangerbg)}.card-actions{display:flex;gap:8px;padding:12px 14px;background:#fafbfa;border-top:1px solid var(--line)}
+.summary{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.summary-row{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}.summary-row:last-child{border-bottom:0}.summary-row b:last-child{text-align:right}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.history{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.hist{padding:11px 14px;border-bottom:1px solid var(--line)}.hist:last-child{border-bottom:0}.hist time{display:block;color:var(--muted);font-size:12px;margin-top:2px}.empty{padding:26px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd4ce;border-radius:16px}
+.modal{position:fixed;inset:0;background:rgba(18,30,23,.5);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}.modal.open{display:flex}.sheet{width:min(680px,100%);max-height:92vh;overflow:auto;background:white;border-radius:20px 20px 0 0;padding:18px;box-shadow:0 -10px 30px rgba(0,0,0,.18)}.sheet h2{margin:0 0 14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:13px;font-weight:700}.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white}.sheet-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.help{font-size:12px;color:var(--muted);margin-top:4px}.backupbox{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}.backupbox h3{margin:0 0 6px}.backupbox p{color:var(--muted);margin:0 0 12px}.file{display:none}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#172019;color:white;padding:10px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:30;box-shadow:var(--shadow);white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){.app{padding:10px 10px 76px}.hero{border-radius:16px;padding:18px}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:23px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:1}.card-actions{flex-wrap:wrap}.btn{padding:10px 11px}}
+@media print{body{background:white}.toolbar,.tabs,.card-actions,.stepper,.modal,.toast{display:none!important}.app{max-width:none;padding:0}.hero{box-shadow:none;border-radius:0}.panel{display:block!important}.panel:not(#cartons){display:none!important}.card{box-shadow:none;break-inside:avoid}.grid{grid-template-columns:1fr 1fr}}
+
+.install-modal{position:fixed;inset:0;background:rgba(18,30,23,.55);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.install-modal.open{display:flex}
+.install-sheet{width:min(620px,100%);background:#fff;border-radius:20px 20px 0 0;padding:20px calc(18px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));box-shadow:0 -10px 30px rgba(0,0,0,.2)}
+.install-sheet h2{margin:0 0 10px}.install-sheet p{margin:7px 0;color:var(--muted)}
+.install-steps{margin:12px 0;padding-left:22px}.install-steps li{margin:8px 0}
+.install-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:640px){.app{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:calc(76px + env(safe-area-inset-bottom))}.toast{bottom:calc(22px + env(safe-area-inset-bottom))}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top"><div><h1>Löwenanteil Inventar</h1><p>Bestand direkt auf dem Handy verwalten. · PWA-Version</p></div></div>
+    <div class="stats">
+      <div class="stat"><b id="statCartons">0</b><span>Kartons</span></div>
+      <div class="stat"><b id="statJars">0</b><span>Gläser</span></div>
+      <div class="stat"><b id="statVarieties">0</b><span>Sorten</span></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn" id="addBtn">+ Bestand hinzufügen</button>
+    <button class="btn secondary" id="installBtn">⬇︎ App installieren</button>
+    <button class="btn secondary" id="undoBtn">↶ Letzte Aktion</button>
+    <button class="btn secondary" onclick="window.print()">Drucken</button>
+  </div>
+
+  <input id="search" class="search" type="search" placeholder="Karton oder Sorte suchen …" autocomplete="off">
+
+  <nav class="tabs" aria-label="Ansichten">
+    <button class="tab active" data-tab="cartons">Kartons</button>
+    <button class="tab" data-tab="varieties">Sorten</button>
+    <button class="tab" data-tab="history">Verlauf</button>
+    <button class="tab" data-tab="backup">Sicherung</button>
+  </nav>
+
+  <section id="cartons" class="panel active"><div id="cartonGrid" class="grid"></div></section>
+  <section id="varieties" class="panel"><div id="varietySummary" class="summary"></div></section>
+  <section id="history" class="panel"><div id="historyList" class="history"></div></section>
+  <section id="backup" class="panel">
+    <div class="backupbox">
+      <h3>Daten sichern</h3>
+      <p>Die App speichert lokal in diesem Browser. Für einen Gerätewechsel oder als Sicherheitskopie kannst du den aktuellen Stand als JSON exportieren und später wieder importieren.</p>
+      <div class="toolbar">
+        <button class="btn" id="exportBtn">Sicherung exportieren</button>
+        <button class="btn secondary" id="importBtn">Sicherung importieren</button>
+        <button class="btn danger" id="resetBtn">Auf Ausgangsbestand zurücksetzen</button>
+      </div>
+      <input class="file" id="importFile" type="file" accept="application/json,.json">
+      <div class="help">Hinweis: Wenn du diese HTML-Datei an andere Personen weitergibst, verwaltet jeder Browser zunächst seinen eigenen Bestand. Für eine gemeinsame Live-Liste wäre später eine kleine Online-Synchronisierung nötig.</div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="sheet">
+    <h2 id="addTitle">Bestand hinzufügen</h2>
+    <form id="addForm">
+      <div class="form-grid">
+        <div class="field"><label for="cartonNumber">Karton-Nummer</label><input id="cartonNumber" type="number" min="1" inputmode="numeric" required></div>
+        <div class="field"><label for="quantity">Anzahl Gläser</label><input id="quantity" type="number" min="1" value="1" inputmode="numeric" required></div>
+        <div class="field full"><label for="varietyName">Sorte</label><input id="varietyName" list="varietyList" placeholder="z. B. Butter Chicken" required><datalist id="varietyList"></datalist></div>
+        <div class="field full"><label for="mhd">MHD (optional)</label><input id="mhd" type="date"><div class="help">Wird für die neu hinzugefügten Gläser dieser Sorte im Karton gespeichert.</div></div>
+      </div>
+      <div class="sheet-actions"><button type="button" class="btn secondary" id="cancelAdd">Abbrechen</button><button type="submit" class="btn">Hinzufügen</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="install-modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+  <div class="install-sheet">
+    <h2 id="installTitle">Als App installieren</h2>
+    <div id="installHelp">
+      <p>Auf dem iPhone installierst du die Inventarliste direkt aus Safari:</p>
+      <ol class="install-steps">
+        <li>Diese Seite in <strong>Safari</strong> öffnen.</li>
+        <li>Unten auf <strong>Teilen</strong> tippen.</li>
+        <li><strong>Zum Home-Bildschirm</strong> wählen.</li>
+        <li>Mit <strong>Hinzufügen</strong> bestätigen.</li>
+      </ol>
+      <p>Danach startet die Inventarliste ohne Browserleiste wie eine App und funktioniert nach dem ersten Laden auch offline.</p>
+    </div>
+    <div class="install-actions"><button type="button" class="btn secondary" id="closeInstall">Schließen</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED = {"1":[{"name":"African Bowl","qty":1,"mhd":""},{"name":"Chili Vegano","qty":1,"mhd":""},{"name":"Hühner Frikassee","qty":1,"mhd":""},{"name":"Kichererbsen Curry","qty":1,"mhd":""},{"name":"Linsen Dal","qty":1,"mhd":""},{"name":"Paprika Hähnchen","qty":1,"mhd":""}],"3":[{"name":"Berglinseneintopf","qty":2,"mhd":""},{"name":"Butter Chicken","qty":1,"mhd":""},{"name":"Hühner Frikassee","qty":1,"mhd":""},{"name":"Linsen Dal","qty":1,"mhd":""},{"name":"Veganes Gulasch","qty":1,"mhd":""}],"4":[{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Kichererbsen Curry","qty":1,"mhd":""},{"name":"Linsen à la Provence","qty":1,"mhd":""}],"6":[{"name":"African Bowl","qty":1,"mhd":""},{"name":"Butter Chicken","qty":2,"mhd":""},{"name":"Kichererbsen Curry","qty":2,"mhd":""}],"7":[{"name":"Mediterranes Hühnchen","qty":4,"mhd":""},{"name":"Paprika Hähnchen","qty":1,"mhd":""}],"8":[{"name":"Butter Chicken","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":2,"mhd":""},{"name":"Kichererbsen Curry","qty":1,"mhd":""},{"name":"Mediterranes Hühnchen","qty":2,"mhd":""}],"9":[{"name":"African Bowl","qty":1,"mhd":""},{"name":"Chili Vegano","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":1,"mhd":""},{"name":"Kichererbsen Curry","qty":1,"mhd":""},{"name":"Mediterranes Hühnchen","qty":1,"mhd":""},{"name":"Piri Piri Stew","qty":1,"mhd":""}],"10":[{"name":"Butter Chicken","qty":1,"mhd":""},{"name":"Gelbes Thai Curry","qty":1,"mhd":""},{"name":"Linsen à la Provence","qty":2,"mhd":""}],"11":[{"name":"Paprika Hähnchen","qty":6,"mhd":""}],"12":[{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":5,"mhd":""}],"13":[{"name":"Mediterranes Hühnchen","qty":6,"mhd":""}],"14":[{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":2,"mhd":""},{"name":"Gelbes Thai Curry","qty":1,"mhd":""},{"name":"Paprika Hähnchen","qty":2,"mhd":""}],"15":[{"name":"Paprika Hähnchen","qty":6,"mhd":""}],"16":[{"name":"Mediterranes Hühnchen","qty":3,"mhd":""},{"name":"Piri Piri Stew","qty":3,"mhd":""}],"18":[{"name":"Classic Bolognese","qty":6,"mhd":""}],"19":[{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":4,"mhd":""},{"name":"Linsen Dal","qty":1,"mhd":""}],"20":[{"name":"Chipotle Chili","qty":3,"mhd":""},{"name":"Classic Bolognese","qty":3,"mhd":""}],"21":[{"name":"Chili Vegano","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":1,"mhd":""},{"name":"Sweet Chili","qty":1,"mhd":""}],"22":[{"name":"African Bowl","qty":2,"mhd":""},{"name":"Classic Bolognese","qty":3,"mhd":""}],"23":[{"name":"Classic Bolognese","qty":3,"mhd":""},{"name":"Kichererbsen Curry","qty":2,"mhd":""}],"24":[{"name":"Butter Chicken","qty":3,"mhd":""},{"name":"Classic Bolognese","qty":2,"mhd":""},{"name":"Linsen à la Provence","qty":1,"mhd":""}],"25":[{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Classic Bolognese","qty":1,"mhd":""},{"name":"Mediterranes Hühnchen","qty":2,"mhd":""},{"name":"Paprika Hähnchen","qty":2,"mhd":""}],"26":[{"name":"Mediterranes Hühnchen","qty":4,"mhd":""}],"28":[{"name":"Berglinseneintopf","qty":1,"mhd":""},{"name":"Butter Chicken","qty":1,"mhd":""},{"name":"Chipotle Chili","qty":1,"mhd":""},{"name":"Classic Bolognese","qty":1,"mhd":""},{"name":"Erdnuss Curry","qty":1,"mhd":""},{"name":"Mediterranes Hühnchen","qty":1,"mhd":""}],"29":[{"name":"Berglinseneintopf","qty":1,"mhd":""},{"name":"Chili Vegano","qty":1,"mhd":""},{"name":"Gelbes Thai Curry","qty":2,"mhd":""},{"name":"Kichererbsen Curry","qty":1,"mhd":""},{"name":"Sweet Chili","qty":1,"mhd":""}]};
+const STORAGE_KEY = 'loewenanteil-inventar-v1';
+const HISTORY_KEY = 'loewenanteil-inventar-history-v1';
+let undoSnapshot = null;
+
+function deepClone(x){return JSON.parse(JSON.stringify(x));}
+function loadInventory(){
+  try{const x=localStorage.getItem(STORAGE_KEY); return x ? JSON.parse(x) : deepClone(SEED);}catch(e){return deepClone(SEED);}
+}
+function loadHistory(){
+  try{const x=localStorage.getItem(HISTORY_KEY); return x ? JSON.parse(x) : [];}catch(e){return [];}
+}
+let inventory = loadInventory();
+let history = loadHistory();
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(inventory)); localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}
+function snapshot(){undoSnapshot={inventory:deepClone(inventory),history:deepClone(history)}; document.getElementById('undoBtn').disabled=false;}
+function logAction(text){history.unshift({text,at:new Date().toISOString()}); history=history.slice(0,100);}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1800);}
+function esc(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function cartonTotal(items){return items.reduce((s,i)=>s+i.qty,0);}
+function allVarieties(){return [...new Set(Object.values(inventory).flat().map(i=>i.name))].sort((a,b)=>a.localeCompare(b,'de'));}
+function stats(){
+  const cartons=Object.keys(inventory).length;
+  const jars=Object.values(inventory).flat().reduce((s,i)=>s+i.qty,0);
+  const varieties=allVarieties().length;
+  return {cartons,jars,varieties};
+}
+function normalize(){
+  for(const key of Object.keys(inventory)){
+    inventory[key]=inventory[key].filter(i=>i.qty>0);
+    if(inventory[key].length===0) delete inventory[key];
+  }
+}
+function render(){
+  normalize(); save();
+  const s=stats();
+  document.getElementById('statCartons').textContent=s.cartons;
+  document.getElementById('statJars').textContent=s.jars;
+  document.getElementById('statVarieties').textContent=s.varieties;
+  renderCartons(); renderVarieties(); renderHistory(); renderDatalist();
+}
+function renderCartons(){
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const grid=document.getElementById('cartonGrid');
+  const keys=Object.keys(inventory).map(Number).sort((a,b)=>a-b).filter(c=>{
+    if(!q) return true;
+    if(('karton '+c).includes(q)||('k'+c).includes(q)) return true;
+    return inventory[c].some(i=>i.name.toLowerCase().includes(q));
+  });
+  if(!keys.length){grid.innerHTML='<div class="empty">Keine passenden Kartons gefunden.</div>';return;}
+  grid.innerHTML=keys.map(c=>{
+    const items=inventory[c];
+    const body=items.map((item,idx)=>`<div class="item"><div><div class="item-name">${esc(item.name)}</div>${item.mhd?`<div class="mhd">MHD: ${formatDate(item.mhd)}</div>`:''}</div><div class="stepper"><button type="button" class="iconbtn minus" title="Ein Glas entnehmen" aria-label="Ein Glas ${esc(item.name)} aus Karton ${c} entnehmen" data-action="minus" data-carton="${c}" data-idx="${idx}">−</button><span class="qty">${item.qty}</span><button type="button" class="iconbtn" title="Ein Glas hinzufügen" aria-label="Ein Glas ${esc(item.name)} zu Karton ${c} hinzufügen" data-action="plus" data-carton="${c}" data-idx="${idx}">+</button></div></div>`).join('');
+    return `<article class="card"><div class="card-head"><h3>Karton ${c}</h3><span class="count">${cartonTotal(items)} Gläser</span></div><div class="items">${body}</div><div class="card-actions"><button type="button" class="btn small secondary" data-action="add" data-carton="${c}">+ Glas</button><button type="button" class="btn small danger" data-action="remove-carton" data-carton="${c}">Karton entnehmen</button></div></article>`;
+  }).join('');
+}
+function renderVarieties(){
+  const map={};
+  for(const [c,items] of Object.entries(inventory)) for(const i of items){
+    if(!map[i.name]) map[i.name]={qty:0,cartons:[]}; map[i.name].qty+=i.qty; map[i.name].cartons.push([Number(c),i.qty]);
+  }
+  const q=document.getElementById('search').value.trim().toLowerCase();
+  const rows=Object.entries(map).sort((a,b)=>b[1].qty-a[1].qty||a[0].localeCompare(b[0],'de')).filter(([name,d])=>!q||name.toLowerCase().includes(q)||d.cartons.some(([c])=>('karton '+c).includes(q)||('k'+c).includes(q)));
+  const el=document.getElementById('varietySummary');
+  if(!rows.length){el.innerHTML='<div class="empty">Keine passende Sorte gefunden.</div>';return;}
+  el.innerHTML=rows.map(([name,d])=>`<div class="summary-row"><div><strong>${esc(name)}</strong><div class="sub">${d.cartons.map(([c,x])=>`K${c}${x>1?` (${x}×)`:''}`).join(', ')}</div></div><b>${d.qty}</b></div>`).join('');
+}
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  if(!history.length){el.innerHTML='<div class="empty">Noch keine Änderungen in dieser App.</div>';return;}
+  el.innerHTML=history.map(h=>`<div class="hist"><strong>${esc(h.text)}</strong><time>${new Date(h.at).toLocaleString('de-DE')}</time></div>`).join('');
+}
+function renderDatalist(){document.getElementById('varietyList').innerHTML=allVarieties().map(x=>`<option value="${esc(x)}"></option>`).join('');}
+function formatDate(v){if(!v)return '';const [y,m,d]=v.split('-');return `${d}.${m}.${y}`;}
+
+function changeQty(carton,idx,delta){
+  const key=String(carton);
+  const items=inventory[key];
+  const item=items?.[idx];
+  if(!item) return;
+  if(delta<0 && item.qty<=0) return;
+
+  // Einzelne Gläser werden ohne nativen Bestätigungsdialog geändert.
+  // Dadurch funktioniert der Button auch zuverlässig in eingebetteten
+  // iPhone-/ChatGPT-Webansichten. Bei Bedarf: „Letzte Aktion“.
+  snapshot();
+  item.qty+=delta;
+  logAction(delta>0
+    ? `1× ${item.name} zu Karton ${carton} hinzugefügt`
+    : `1× ${item.name} aus Karton ${carton} entnommen`);
+  render();
+  toast(delta>0?'Glas hinzugefügt':'Glas entnommen');
+}
+
+function removeCarton(carton){
+  const key=String(carton);
+  const items=inventory[key];
+  if(!items) return;
+  const total=cartonTotal(items);
+  if(!confirm(`Karton ${carton} mit ${total} Gläsern vollständig entnehmen?`)) return;
+  snapshot();
+  delete inventory[key];
+  logAction(`Karton ${carton} vollständig entnommen (${total} Gläser)`);
+  render();
+  toast('Karton entnommen');
+}
+
+function prefillAdd(carton){openAdd(carton);}
+
+document.getElementById('cartonGrid').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-action]');
+  if(!btn) return;
+  const action=btn.dataset.action;
+  const carton=Number(btn.dataset.carton);
+  const idx=btn.dataset.idx!==undefined ? Number(btn.dataset.idx) : null;
+
+  if(action==='minus') changeQty(carton,idx,-1);
+  else if(action==='plus') changeQty(carton,idx,1);
+  else if(action==='add') prefillAdd(carton);
+  else if(action==='remove-carton') removeCarton(carton);
+});
+
+function openAdd(carton=''){
+  document.getElementById('cartonNumber').value=carton;
+  document.getElementById('quantity').value=1;
+  document.getElementById('varietyName').value='';
+  document.getElementById('mhd').value='';
+  document.getElementById('addModal').classList.add('open');
+  setTimeout(()=>document.getElementById(carton?'varietyName':'cartonNumber').focus(),80);
+}
+function closeAdd(){document.getElementById('addModal').classList.remove('open');}
+
+document.getElementById('addBtn').onclick=()=>openAdd();
+document.getElementById('cancelAdd').onclick=closeAdd;
+document.getElementById('addModal').addEventListener('click',e=>{if(e.target.id==='addModal') closeAdd();});
+document.getElementById('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const carton=Number(document.getElementById('cartonNumber').value);
+  const qty=Number(document.getElementById('quantity').value);
+  const name=document.getElementById('varietyName').value.trim();
+  const mhd=document.getElementById('mhd').value;
+  if(!Number.isInteger(carton)||carton<1||!Number.isInteger(qty)||qty<1||!name) return;
+  snapshot();
+  if(!inventory[carton]) inventory[carton]=[];
+  const existing=inventory[carton].find(i=>i.name.toLowerCase()===name.toLowerCase() && (i.mhd||'')===(mhd||''));
+  if(existing) existing.qty+=qty; else inventory[carton].push({name,qty,mhd});
+  logAction(`${qty}× ${name} zu Karton ${carton} hinzugefügt${mhd?` (MHD ${formatDate(mhd)})`:''}`);
+  closeAdd(); render(); toast('Bestand hinzugefügt');
+});
+
+document.getElementById('search').addEventListener('input',()=>{renderCartons();renderVarieties();});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));
+}));
+document.getElementById('undoBtn').disabled=true;
+document.getElementById('undoBtn').onclick=()=>{
+  if(!undoSnapshot) return;
+  const current={inventory:deepClone(inventory),history:deepClone(history)};
+  inventory=undoSnapshot.inventory; history=undoSnapshot.history; undoSnapshot=current;
+  render(); toast('Letzte Aktion rückgängig');
+};
+
+document.getElementById('exportBtn').onclick=()=>{
+  const payload={version:1,exportedAt:new Date().toISOString(),inventory,history};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`loewenanteil-inventar-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);toast('Sicherung exportiert');
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{
+    const data=JSON.parse(await file.text());
+    if(!data.inventory||typeof data.inventory!=='object') throw new Error('Ungültige Sicherung');
+    if(!confirm('Aktuellen Bestand durch diese Sicherung ersetzen?')) return;
+    snapshot(); inventory=data.inventory; history=Array.isArray(data.history)?data.history:[]; logAction('Sicherung importiert'); render(); toast('Sicherung importiert');
+  }catch(err){alert('Die Datei konnte nicht als gültige Inventar-Sicherung gelesen werden.');}
+  e.target.value='';
+});
+document.getElementById('resetBtn').onclick=()=>{
+  if(!confirm('Wirklich auf den ursprünglichen Bestand von 25 Kartons und 136 Gläsern zurücksetzen?')) return;
+  snapshot(); inventory=deepClone(SEED); history=[]; logAction('Auf Ausgangsbestand zurückgesetzt'); render(); toast('Ausgangsbestand wiederhergestellt');
+};
+
+
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+const installModal = document.getElementById('installModal');
+const closeInstall = document.getElementById('closeInstall');
+
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function isIOS(){
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+function refreshInstallButton(){
+  installBtn.style.display = isStandalone() ? 'none' : '';
+}
+
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  refreshInstallButton();
+});
+
+window.addEventListener('appinstalled', ()=>{
+  deferredInstallPrompt = null;
+  refreshInstallButton();
+  toast('App installiert');
+});
+
+installBtn.addEventListener('click', async ()=>{
+  if(isStandalone()) return;
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    refreshInstallButton();
+    return;
+  }
+  installModal.classList.add('open');
+});
+
+closeInstall.addEventListener('click', ()=>installModal.classList.remove('open'));
+installModal.addEventListener('click', e=>{ if(e.target === installModal) installModal.classList.remove('open'); });
+refreshInstallButton();
+
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
